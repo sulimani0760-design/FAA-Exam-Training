@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mechanic Privileges &amp; Limitations — مراجعة واختبار | الفصل 13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#eef2fb;--bg2:#f7f5fb;--card:#ffffff;--soft:#f4f6fc;--line:#e7ebf3;
+    --ink:#243043;--muted:#7c879b;--primary:#6366f1;--primary-d:#4f46e5;--teal:#0ea5a4;
+    --green:#16a34a;--green-bg:#e9f8ef;--red:#e5484d;--red-bg:#fdecec;--amber:#d97706;--amber-bg:#fef4e6;
+    --shadow:0 18px 45px rgba(79,70,229,.10);--shadow-sm:0 6px 18px rgba(36,48,67,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg1);color:var(--ink);font-family:'Tajawal','Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background:radial-gradient(800px 480px at 88% -8%, rgba(99,102,241,.14), transparent 60%),radial-gradient(640px 420px at -5% 4%, rgba(14,165,164,.12), transparent 58%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed}
+  .en{font-family:'Plus Jakarta Sans',sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 15px 80px}
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:18px 20px;box-shadow:var(--shadow)}
+  .badge{flex:0 0 auto;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(140deg,#eef0ff,#e6fbf8);border:1px solid var(--line)}
+  .htxt h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.3rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;direction:ltr;text-align:right}
+  .htxt h1 span{background:linear-gradient(90deg,var(--primary),var(--teal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .htxt p{color:var(--muted);font-size:.9rem;margin-top:5px}
+  .hactions{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .langbtn{cursor:pointer;border:1px solid #d9dcfb;background:#eef0ff;color:var(--primary-d);font-family:'Plus Jakarta Sans';font-weight:700;font-size:.76rem;padding:8px 14px;border-radius:999px;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .langbtn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .chip{font-family:'Plus Jakarta Sans';font-size:.7rem;font-weight:700;color:var(--primary-d);border:1px solid #d9dcfb;padding:7px 11px;border-radius:999px;background:#eef0ff;white-space:nowrap}
+  .tabs{display:flex;gap:10px;margin:16px 0}
+  .tab{flex:1;cursor:pointer;text-align:center;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;font-size:1rem;transition:.18s;user-select:none;box-shadow:var(--shadow-sm)}
+  .tab .t-en{display:block;font-family:'Plus Jakarta Sans';font-size:.66rem;font-weight:600;opacity:.7;margin-top:3px;letter-spacing:.04em}
+  .tab:hover{color:var(--ink);transform:translateY(-1px)}
+  .tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;border-color:transparent;box-shadow:0 12px 26px rgba(99,102,241,.28)}
+  .tab.active .t-en{opacity:.85}
+  section{display:none;animation:fade .35s ease}
+  section.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{border:1px solid var(--line);border-radius:20px;background:var(--card);margin-bottom:13px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .card>.head{display:flex;align-items:center;gap:13px;padding:16px 18px;cursor:pointer;user-select:none}
+  .card>.head .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);font-size:19px;flex:0 0 auto}
+  .card>.head .ttl{font-weight:700;font-size:1.04rem;line-height:1.3}
+  .card>.head .ttl small{display:block;color:var(--muted);font-family:'Plus Jakarta Sans';font-size:.66rem;font-weight:600;margin-top:3px;letter-spacing:.03em}
+  .card>.head .arrow{margin-inline-start:auto;color:var(--muted);transition:.25s;font-size:.9rem}
+  .card.open>.head .arrow{transform:rotate(90deg);color:var(--primary)}
+  .card .body{display:none;padding:2px 18px 18px}
+  .card.open .body{display:block}
+  .card .body p,.card .body li{color:#3d4760;font-size:.95rem;line-height:1.85}
+  .card .body ul{padding-inline-start:20px;margin:4px 0}
+  .term{color:var(--primary-d);font-family:'Plus Jakarta Sans';font-weight:700;unicode-bidi:isolate}
+  .kv{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .kv:last-child{border-bottom:0}
+  .kv .k{flex:0 0 44%;color:var(--ink);font-weight:700;unicode-bidi:plaintext}
+  .kv .v{color:#475069;unicode-bidi:plaintext}
+  .kv .v b{color:var(--primary-d)}
+  .note{background:var(--amber-bg);border:1px solid #f6e2c0;border-radius:13px;padding:11px 13px;margin-top:11px;color:#8a5a12;font-size:.9rem;line-height:1.8;unicode-bidi:plaintext}
+  .note.blue{background:#eef0ff;border-color:#dcdffb;color:#3f3d9e}
+  .pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .pill{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:.82rem;font-weight:600;unicode-bidi:plaintext}
+  .pill b{color:var(--primary-d);font-family:'Plus Jakarta Sans'}
+  /* ===== language toggle ===== */
+  .l-en{display:none}
+  body.lang-en .l-en{display:revert}
+  body.lang-en .l-ar{display:none}
+  body.lang-en #study{direction:ltr;text-align:left}
+  body.lang-en #study .kv .k,body.lang-en #study .kv .v,body.lang-en #study .note,body.lang-en #study .pill,body.lang-en #study .card .body p{unicode-bidi:normal}
+  .setup{border:1px solid var(--line);border-radius:22px;background:var(--card);padding:24px;text-align:center;box-shadow:var(--shadow-sm)}
+  .setup h2{font-family:'Plus Jakarta Sans';font-size:1.15rem;font-weight:800;margin-bottom:7px}
+  .setup p{color:var(--muted);font-size:.92rem;margin-bottom:18px;line-height:1.7}
+  .vrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+  .vrow label{color:var(--muted);font-weight:700}
+  select{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 15px;font-size:1rem;font-weight:700;font-family:'Tajawal',sans-serif}
+  select:focus{outline:none;border-color:var(--primary)}
+  .toggle{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem;cursor:pointer;font-weight:600}
+  .btn{cursor:pointer;border:none;border-radius:14px;padding:14px 26px;font-size:1.02rem;font-weight:700;transition:.18s;font-family:'Tajawal',sans-serif}
+  .btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;box-shadow:0 12px 26px rgba(99,102,241,.28)}
+  .btn.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--primary);color:var(--primary-d)}
+  .examtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 15px;margin-bottom:13px;box-shadow:var(--shadow-sm)}
+  .examtop .tag{font-family:'Plus Jakarta Sans';font-size:.76rem;font-weight:700;color:var(--primary-d);background:#eef0ff;border-radius:999px;padding:6px 12px}
+  .examtop .tag.muted{color:var(--muted);background:var(--soft)}
+  .examtop .timer{margin-inline-start:auto;font-family:'Plus Jakarta Sans';font-size:1.05rem;font-weight:700;color:var(--amber)}
+  .progress{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line)}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--primary));width:0;transition:width .35s}
+  .q{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:18px;margin-bottom:13px;box-shadow:var(--shadow-sm)}
+  .q .qn{font-family:'Plus Jakarta Sans';color:var(--primary-d);font-size:.74rem;font-weight:700;margin-bottom:9px;letter-spacing:.04em}
+  .q .qt{font-weight:700;font-size:1.04rem;line-height:1.55;direction:ltr;text-align:right;unicode-bidi:isolate}
+  .q .qt .ar{display:block;color:var(--muted);font-weight:600;font-size:.9rem;margin-top:5px;direction:rtl;text-align:right;unicode-bidi:isolate}
+  .opts{margin-top:14px;display:grid;gap:9px}
+  .opt{display:flex;gap:11px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--card);transition:.14s}
+  .opt:hover{border-color:#c7c9f7;background:var(--soft)}
+  .opt .mk{flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);font-family:'Plus Jakarta Sans';font-size:.82rem;font-weight:700;color:var(--muted)}
+  .opt .ot{font-size:.95rem;line-height:1.45;direction:ltr;text-align:right;unicode-bidi:isolate;flex:1}
+  .opt.sel{border-color:var(--primary);background:#eef0ff}
+  .opt.sel .mk{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .opt.correct{border-color:var(--green);background:var(--green-bg)}
+  .opt.correct .mk{background:var(--green);color:#fff;border-color:var(--green)}
+  .opt.wrong{border-color:var(--red);background:var(--red-bg)}
+  .opt.wrong .mk{background:var(--red);color:#fff;border-color:var(--red)}
+  .opt.locked{pointer-events:none}
+  .exp{margin-top:13px;border-inline-start:3px solid var(--primary);background:#f3f4ff;border-radius:0 12px 12px 0;padding:11px 14px;font-size:.9rem;color:#3f4670;line-height:1.8;display:none;unicode-bidi:plaintext}
+  .exp.show{display:block}
+  .exp b{color:var(--primary-d)}
+  .nav{display:flex;gap:10px;margin-top:4px}
+  .nav .btn{flex:1}
+  .result{border:1px solid var(--line);border-radius:22px;background:var(--card);padding:28px 22px;text-align:center;box-shadow:var(--shadow)}
+  .scorering{width:148px;height:148px;border-radius:50%;margin:4px auto 16px;display:grid;place-items:center;position:relative}
+  .scorering .inner{position:absolute;inset:11px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+  .scorering .pct{font-family:'Plus Jakarta Sans';font-size:2.1rem;font-weight:800}
+  .scorering .lab{color:var(--muted);font-size:.72rem;font-family:'Plus Jakarta Sans';font-weight:600}
+  .verdict{font-size:1.15rem;font-weight:800;margin-bottom:5px}
+  .result .sub{color:var(--muted);margin-bottom:18px;line-height:1.7}
+  .rbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:24px;line-height:1.9}
+  footer .en{color:#9aa3b5}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="badge">🔧</div>
+    <div class="htxt">
+      <h1><span>Mechanic Privileges</span> &amp; Limitations</h1>
+      <p><span class="l-ar">الفصل 13 — صلاحيات وقيود فني الصيانة · مراجعة + اختبار تدريبي</span><span class="l-en">Chapter 13 — Mechanic Privileges &amp; Limitations · Study + Practice Exam</span></p>
+    </div>
+    <div class="hactions">
+      <button class="langbtn" id="langBtn" onclick="toggleLang()">🌐 English</button>
+      <div class="chip">AMT · CH 13 · 14 CFR 65</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="study" onclick="switchTab('study')">📚 <span class="l-ar">المذاكرة</span><span class="l-en">Study</span><span class="t-en">STUDY MODE</span></div>
+    <div class="tab" data-tab="exam" onclick="switchTab('exam')">📝 <span class="l-ar">اختبار تدريبي</span><span class="l-en">Practice</span><span class="t-en">PRACTICE EXAM</span></div>
+  </div>
+
+  <section id="study" class="show">
+
+    <div class="card open">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">🧭</div>
+        <div class="ttl"><span class="l-ar">الأساسيات: Part 65 ونوعا الفنيين</span><span class="l-en">Basics: Part 65 &amp; Technician Types</span><small>BASICS · PART 65 &amp; TECHNICIAN TYPES</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <p class="l-ar">هذا الفصل مبني على <span class="term">14 CFR Part 65</span>، الذي ينظّم اعتماد العاملين (airmen) من غير طاقم الطيران. تصدر الـ FAA فئتين من فنيي الصيانة:</p>
+        <p class="l-en">This chapter is based on <span class="term">14 CFR Part 65</span>, which governs the certification of airmen other than flight crew members. The FAA certificates two categories of maintenance technicians:</p>
+        <div class="kv"><div class="k">Mechanic <span class="l-ar">(الميكانيكي)</span></div><div class="v"><span class="l-ar">شهادة <b>قابلة للنقل</b>، تُمنح بناءً على التدريب والمعرفة، و<b>لا تعتمد على الموقع</b>.</span><span class="l-en">A <b>transportable</b> certificate, issued based on training and knowledge, and <b>not dependent on location</b>.</span></div></div>
+        <div class="kv"><div class="k">Repairman <span class="l-ar">(المُصلِّح)</span></div><div class="v"><span class="l-ar">تُمنح لفني في <b>موقع محدد لشركة معينة</b>، تحمل عنواناً، و<b>تُعاد إلى الـ FSDO</b> عند انتهاء العمل هناك.</span><span class="l-en">Issued to a technician at a <b>specific location for a specific company</b>, carries an address, and <b>must be returned to the FSDO</b> when employment there ends.</span></div></div>
+        <p style="margin-top:10px" class="l-ar">الأقسام الفرعية لـ Part 65 (A–F):</p>
+        <p style="margin-top:10px" class="l-en">The subparts of Part 65 (A–F):</p>
+        <div class="pill-row">
+          <div class="pill"><b>A</b> General</div>
+          <div class="pill"><b>B</b> ATC Tower Operators</div>
+          <div class="pill"><b>C</b> Aircraft Dispatchers</div>
+          <div class="pill"><b>D</b> Mechanics</div>
+          <div class="pill"><b>E</b> Repairmen</div>
+          <div class="pill"><b>F</b> Parachute Riggers</div>
+        </div>
+        <div class="note blue"><span class="l-ar">هذا الفصل يركّز على <b>اعتماد فنيي الصيانة</b>، فالأقسام B و C و E و F غير مشمولة بالتفصيل.</span><span class="l-en">This chapter focuses on the <b>certification of maintenance technicians</b>, so subparts B, C, E, and F are not covered in detail.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">📋</div>
+        <div class="ttl"><span class="l-ar">Subpart A — عام (65.3 – 65.21)</span><span class="l-en">Subpart A — General (65.3 – 65.21)</span><small>GENERAL · KEY SECTIONS</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <div class="kv"><div class="k">65.3 — Foreign Airmen</div><div class="v"><span class="l-ar">عادةً لمواطني/مقيمي الولايات المتحدة؛ وقد تُصدرها الـ FAA لشخص خارجها إن لزم لتشغيل/صلاحية طائرة مدنية أمريكية.</span><span class="l-en">Normally for U.S. citizens/residents; the FAA may issue to a person outside the U.S. if needed for the operation/airworthiness of a U.S.-registered civil aircraft.</span></div></div>
+        <div class="kv"><div class="k">65.11 — Application &amp; Issue</div><div class="v"><span class="l-ar">التقديم عبر <b>FAA Form 8610-2</b>. الإيقاف يمنع التقديم لإضافات؛ والإلغاء يمنع التقديم لمدة <b>سنة</b>.</span><span class="l-en">Apply via <b>FAA Form 8610-2</b>. Suspension blocks applying for additional ratings; revocation blocks applying for <b>1 year</b>.</span></div></div>
+        <div class="kv"><div class="k">65.13 — Temporary Certificate</div><div class="v"><span class="l-ar">من يجتاز بـ <b>70%</b> فأكثر تُمنح له شهادة مؤقتة لمدة <b>لا تتجاوز 120 يوماً</b>.</span><span class="l-en">Anyone passing with <b>70%</b>+ is issued a temporary certificate valid <b>not more than 120 days</b>.</span></div></div>
+        <div class="kv"><div class="k">65.14 — Security Disqualification</div><div class="v"><span class="l-ar">أُضيف بعد أحداث <b>11 سبتمبر 2001</b>؛ من تعتبره الـ TSA تهديداً أمنياً يُحجز طلبه أو تُلغى شهادته.</span><span class="l-en">Added after the <b>September 11, 2001</b> attacks; anyone deemed a security threat by the TSA has their application held or certificate revoked.</span></div></div>
+        <div class="kv"><div class="k">65.16 — Change of Name</div><div class="v"><span class="l-ar">يُرفق مع الطلب الشهادة الحالية + وثيقة (زواج/محكمة)، تُرسل لـ Airmen Certification Branch, Oklahoma City.</span><span class="l-en">Submit with the current certificate + a document (marriage/court order), sent to the Airmen Certification Branch, Oklahoma City.</span></div></div>
+        <div class="kv"><div class="k">65.17 — Test: General</div><div class="v"><span class="l-ar">درجة النجاح الدنيا <b>70 بالمئة</b>.</span><span class="l-en">Minimum passing score is <b>70 percent</b>.</span></div></div>
+        <div class="kv"><div class="k">65.18 — Cheating</div><div class="v"><span class="l-ar">الغش = عدم الأهلية لأي شهادة/تصنيف لمدة <b>سنة</b>، وقد تُعلَّق/تُلغى التصنيفات الحالية.</span><span class="l-en">Cheating = ineligible for any certificate/rating for <b>1 year</b>; current ratings may be suspended/revoked.</span></div></div>
+        <div class="kv"><div class="k">65.19 — Retesting</div><div class="v"><span class="l-ar">إما الانتظار <b>30 يوماً</b> بعد الرسوب، أو تلقّي تدريب إضافي مع إفادة موقّعة من فني معتمد.</span><span class="l-en">Either wait <b>30 days</b> after failure, or get additional instruction with a signed statement from a certificated technician.</span></div></div>
+        <div class="kv"><div class="k">65.21 — Change of Address</div><div class="v"><span class="l-ar">إبلاغ الـ FAA كتابياً خلال <b>30 يوماً</b> من تغيير محل الإقامة الدائم.</span><span class="l-en">Notify the FAA in writing within <b>30 days</b> of a change of permanent residence.</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">⏳</div>
+        <div class="ttl"><span class="l-ar">مدة الشهادة والمصطلحات</span><span class="l-en">Certificate Duration &amp; Key Terms</span><small>DURATION &amp; KEY TERMS (65.15)</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <p class="l-ar">الشهادة سارية حتى يتم <b>تسليمها</b> أو <b>تعليقها</b> أو <b>إلغاؤها</b>:</p>
+        <p class="l-en">A certificate is effective until it is <b>surrendered</b>, <b>suspended</b>, or <b>revoked</b>:</p>
+        <div class="kv"><div class="k">Surrendered <span class="l-ar">(تسليم)</span></div><div class="v"><span class="l-ar">التخلّي عنها <b>طوعاً</b>.</span><span class="l-en">Given up <b>voluntarily</b>.</span></div></div>
+        <div class="kv"><div class="k">Suspended <span class="l-ar">(تعليق)</span></div><div class="v"><span class="l-ar">الـ FAA تسحبها <b>مؤقتاً</b>.</span><span class="l-en">The FAA <b>temporarily</b> removes it.</span></div></div>
+        <div class="kv"><div class="k">Revoked <span class="l-ar">(إلغاء)</span></div><div class="v"><span class="l-ar">الـ FAA تسحبها <b>نهائياً</b>.</span><span class="l-en">The FAA <b>permanently</b> removes it.</span></div></div>
+        <div class="note"><span class="l-ar">65.20 — التزوير: الإفادات الكاذبة في الطلبات أو السجلات/التقارير، أو استنساخ/تعديل الشهادة، تؤدي للتعليق أو الإلغاء. (مرجع: 14 CFR part 43, 43.9 و 43.11)</span><span class="l-en">65.20 — Falsification: false statements on applications or records/reports, or reproducing/altering a certificate, lead to suspension or revocation. (Ref: 14 CFR part 43, 43.9 &amp; 43.11)</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">🚫</div>
+        <div class="ttl"><span class="l-ar">الكحول والمخدرات والفحص</span><span class="l-en">Alcohol, Drugs &amp; Testing</span><small>ALCOHOL, DRUGS &amp; TESTING</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <div class="kv"><div class="k">65.12 — Drug Offenses</div><div class="v"><span class="l-ar">إدانة بجرائم مخدرات قد تمنع الطلب حتى <b>سنة</b> من تاريخ الإدانة، مع احتمال التعليق/الإلغاء.</span><span class="l-en">A drug-offense conviction can deny an application for up to <b>1 year</b> from the conviction date, with possible suspension/revocation.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">رفض فحص المخدرات/الكحول</span><span class="l-en">Refusal to test</span></div><div class="v"><span class="l-ar">مطلوب بـ <b>Part 120, §120.15</b>؛ الرفض يعرّض الفني للمنع أو التعليق/الإلغاء.</span><span class="l-en">Required by <b>Part 120, §120.15</b>; refusal exposes the technician to denial or suspension/revocation.</span></div></div>
+        <div class="kv"><div class="k">120.117 — Drug Testing</div><div class="v"><span class="l-ar">يتطلب <b>عيّنة بول</b> (urine sample).</span><span class="l-en">Requires a <b>urine sample</b>.</span></div></div>
+        <div class="kv"><div class="k">120.37 — Misuse of Alcohol</div><div class="v"><span class="l-ar">يتطلب <b>فحص نَفَس</b> (breath test).</span><span class="l-en">Requires a <b>breath test</b>.</span></div></div>
+        <p style="margin-top:10px" class="l-ar">أنواع/أوقات الفحص المطلوبة:</p>
+        <p style="margin-top:10px" class="l-en">Required testing types/occasions:</p>
+        <div class="pill-row">
+          <div class="pill">Pre-employment</div>
+          <div class="pill">Periodic</div>
+          <div class="pill">Random</div>
+          <div class="pill">Post-accident</div>
+          <div class="pill">Reasonable cause</div>
+          <div class="pill">Return to duty</div>
+          <div class="pill">Follow-up</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">🛠️</div>
+        <div class="ttl"><span class="l-ar">Subpart D — الميكانيكي (65.71 – 65.89)</span><span class="l-en">Subpart D — Mechanics (65.71 – 65.89)</span><small>MECHANICS · ELIGIBILITY &amp; PRIVILEGES</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <div class="kv"><div class="k"><span class="l-ar">65.71 — الأهلية</span><span class="l-en">65.71 — Eligibility</span></div><div class="v"><span class="l-ar"><b>18</b> سنة فأكثر · يقرأ/يكتب/يتكلم الإنجليزية · اجتياز كل الاختبارات خلال <b>24 شهراً</b> السابقة.</span><span class="l-en">At least <b>18</b> years old · read/write/speak English · pass all tests within the preceding <b>24 months</b>.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">اللغة الإنجليزية</span><span class="l-en">English language</span></div><div class="v"><span class="l-ar">إن لم تتوفر (ويعمل خارج أمريكا لناقل أمريكي) تُؤشَّر الشهادة <b>“valid only outside the United States.”</b></span><span class="l-en">If lacking (and employed outside the U.S. by a U.S. carrier) the certificate is endorsed <b>“valid only outside the United States.”</b></span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.73 — التصنيفات</span><span class="l-en">65.73 — Ratings</span></div><div class="v"><span class="l-ar">تصنيفان: <b>Airframe</b> و <b>Powerplant</b>. (من حمل A أو E قبل 15 يونيو 1952 يمكنه التبديل لـ A&amp;P)</span><span class="l-en">Two ratings: <b>Airframe</b> and <b>Powerplant</b>. (Anyone holding A or E before June 15, 1952 may exchange for A&amp;P.)</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.77 — الخبرة</span><span class="l-en">65.77 — Experience</span></div><div class="v"><span class="l-ar">شهادة من مدرسة AMTS معتمدة (<b>Part 147</b>) أو خبرة عملية: <b>18 شهراً</b> لتصنيف واحد، <b>30 شهراً</b> للاثنين.</span><span class="l-en">A certificate from a certificated AMTS (<b>Part 147</b>) or practical experience: <b>18 months</b> for one rating, <b>30 months</b> for both.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.81 — الصلاحيات والقيود</span><span class="l-en">65.81 — Privileges &amp; Limitations</span></div><div class="v"><span class="l-ar">يصلح/يشرف على الصيانة المصنّف لها؛ <b>لا يجوز له</b> إصلاح/تعديل المراحات (propellers) ولا الأجهزة (instruments) — محجوزة للمُصلِّحين.</span><span class="l-en">May perform/supervise maintenance for which rated; <b>may NOT</b> repair/alter propellers or instruments — reserved for repairmen.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.83 — الخبرة الحديثة</span><span class="l-en">65.83 — Recent Experience</span></div><div class="v"><span class="l-ar">لا تُمارَس الـ A&amp;P إلا إذا عمل فعلياً كميكانيكي <b>6 أشهر</b> على الأقل من الـ <b>24 شهراً</b> السابقة.</span><span class="l-en">An A&amp;P may not be exercised unless actively working as a mechanic for at least <b>6 of the preceding 24 months</b>.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.85 / 65.87 — صلاحيات إضافية</span><span class="l-en">65.85 / 65.87 — Additional Privileges</span></div><div class="v"><span class="l-ar">يعتمد إعادة الخدمة بعد الإصلاحات البسيطة؛ أما الكبيرة فتُوقَّع من حامل <b>IA</b>. مخوّل بفحص <b>100 ساعة</b> (per §91.409). نموذج <b>FAA Form 337</b> للإصلاح/التعديل الكبير.</span><span class="l-en">Approves return to service after minor repairs; major repairs are signed off by an <b>IA</b> holder. Authorized for the <b>100-hour inspection</b> (per §91.409). <b>FAA Form 337</b> for major repair/alteration.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.89 — عرض الشهادة</span><span class="l-en">65.89 — Display of Certificate</span></div><div class="v"><span class="l-ar">تُحفَظ في <b>منطقة العمل المباشرة</b>، وتُبرَز للـ FAA و NTSB وأي جهة إنفاذ قانون.</span><span class="l-en">Kept in the <b>immediate work area</b>, and shown to the FAA, NTSB, and any law-enforcement officer.</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">📝</div>
+        <div class="ttl"><span class="l-ar">الاختبارات: A&amp;P والأعداد</span><span class="l-en">Tests: A&amp;P &amp; Question Counts</span><small>KNOWLEDGE &amp; SKILL TESTS (65.75–65.79)</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <p class="l-ar">ثلاثة اختبارات تحريرية لشهادة A&amp;P (نجاح ≥ 70%):</p>
+        <p class="l-en">Three written tests for the A&amp;P certificate (pass ≥ 70%):</p>
+        <div class="pill-row">
+          <div class="pill"><b>General</b> — <span class="l-ar">60 سؤالاً</span><span class="l-en">60 questions</span></div>
+          <div class="pill"><b>Airframe</b> — <span class="l-ar">100 سؤال</span><span class="l-en">100 questions</span></div>
+          <div class="pill"><b>Powerplant</b> — <span class="l-ar">100 سؤال</span><span class="l-en">100 questions</span></div>
+        </div>
+        <div class="kv" style="margin-top:10px"><div class="k"><span class="l-ar">الترتيب</span><span class="l-en">Order</span></div><div class="v"><span class="l-ar">يجب اجتياز <b>التحريري أولاً</b> قبل الشفهي والعملي (65.79).</span><span class="l-en">The <b>written test must be passed first</b>, before the oral and practical (65.79).</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">المراحات (Propellers)</span><span class="l-en">Propellers</span></div><div class="v"><span class="l-ar">مبادئها الأساسية تُدرَج ضمن تصنيف <b>Powerplant</b>.</span><span class="l-en">Basic principles are included with the <b>Powerplant</b> rating.</span></div></div>
+        <div class="kv"><div class="k">PTS</div><div class="v"><span class="l-ar">Aviation Mechanic <b>Practical Test Standards</b> منشورة من الـ FAA على www.faa.gov.</span><span class="l-en">Aviation Mechanic <b>Practical Test Standards</b>, published by the FAA at www.faa.gov.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.80 — طلاب AMTS</span><span class="l-en">65.80 — AMTS Students</span></div><div class="v"><span class="l-ar">يمكن للطالب أداء الشفهي/العملي قبل إكمال المنهج وقبل التحريري عند إثبات تقدّم مُرضٍ.</span><span class="l-en">A student may take the oral/practical before completing the curriculum and before the written test upon showing satisfactory progress.</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">🔍</div>
+        <div class="ttl"><span class="l-ar">صلاحية التفتيش IA (65.91 – 65.95)</span><span class="l-en">Inspection Authorization (65.91 – 65.95)</span><small>INSPECTION AUTHORIZATION</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <div class="kv"><div class="k"><span class="l-ar">65.91 — الأهلية</span><span class="l-en">65.91 — Eligibility</span></div><div class="v"><span class="l-ar">حامل A&amp;P منذ <b>3 سنوات</b> على الأقل، ونشط آخر <b>سنتين</b>، عبر <b>FAA Form 8610-1</b>، ويجتاز اختباراً (70%).</span><span class="l-en">Held an A&amp;P for at least <b>3 years</b>, active the last <b>2 years</b>, via <b>FAA Form 8610-1</b>, and passes a test (70%).</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">المتطلبات</span><span class="l-en">Requirements</span></div><div class="v"><span class="l-ar">قاعدة تشغيل ثابتة + معدات/مرافق/بيانات تفتيش متاحة.</span><span class="l-en">A fixed base of operation + available equipment/facilities/inspection data.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.92 — المدة</span><span class="l-en">65.92 — Duration</span></div><div class="v"><span class="l-ar">تنتهي في <b>31 مارس</b> من كل <b>سنة فردية</b> (odd-numbered)، وتتوقف بفقد القاعدة الثابتة أو المرافق.</span><span class="l-en">Expires <b>March 31</b> of each <b>odd-numbered year</b>, and ceases upon losing the fixed base or facilities.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">إعادة الاختبار (IA)</span><span class="l-en">Retesting (IA)</span></div><div class="v"><span class="l-ar">عند الرسوب: لا إعادة قبل <b>90 يوماً</b> (دون تخفيض حتى مع التدريب).</span><span class="l-en">On failure: no retest before <b>90 days</b> (no reduction even with training).</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.93 — التجديد</span><span class="l-en">65.93 — Renewal</span></div><div class="v"><span class="l-ar">سبل التجديد: فحص سنوي لكل <b>90 يوماً</b>، أو فحص إصلاحين كبيرين/90 يوماً، أو فحص تقدّمي، أو دورة تنشيطية <b>≥ 8 ساعات</b>، أو اختبار شفهي.</span><span class="l-en">Renewal options: one annual inspection per <b>90 days</b>, or two major-repair inspections per 90 days, a progressive inspection, an <b>≥ 8-hour</b> refresher course, or an oral test.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">65.95 — الصلاحيات</span><span class="l-en">65.95 — Privileges</span></div><div class="v"><span class="l-ar">يؤدي الفحص السنوي ويعتمد إعادة الخدمة بعد إصلاح/تعديل كبير (عدا طائرات Part 121). يُبرز الشهادة للمالك و A&amp;P و FAA و NTSB وإنفاذ القانون.</span><span class="l-en">Performs the annual inspection and approves return to service after a major repair/alteration (except Part 121 aircraft). Presents the certificate to the owner, A&amp;P, FAA, NTSB, and law enforcement.</span></div></div>
+        <div class="note"><span class="l-ar">إذا نقل قاعدته الثابتة، يجب إبلاغ الـ FSDO كتابياً قبل ممارسة صلاحيات الـ IA في الموقع الجديد.</span><span class="l-en">If they move their fixed base, they must notify the FSDO in writing before exercising IA privileges at the new location.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head" onclick="toggleCard(this)">
+        <div class="ic">⚖️</div>
+        <div class="ttl"><span class="l-ar">الأخلاقيات المهنية</span><span class="l-en">Professional Ethics</span><small>ETHICS</small></div>
+        <div class="arrow">▸</div>
+      </div>
+      <div class="body">
+        <div class="kv"><div class="k"><span class="l-ar">أصل الكلمة</span><span class="l-en">Origin</span></div><div class="v"><span class="l-ar">"Ethics" من اليونانية <b>"ethos"</b> = الطبع أو العُرف.</span><span class="l-en">"Ethics" from the Greek <b>"ethos"</b> = character or custom.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">التعريف</span><span class="l-en">Definition</span></div><div class="v"><span class="l-ar">"دراسة معايير السلوك والحكم الأخلاقي" (standards of conduct and moral judgment).</span><span class="l-en">"The study of standards of conduct and moral judgment."</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">سيناريو درع الثلج</span><span class="l-en">Ice-shield scenario</span></div><div class="v"><span class="l-ar">بمجرد إزالة الجزء التالف يصبح <b>غير صالح للطيران</b> ولا يُعاد تركيبه بغضّ النظر عن الـ MEL.</span><span class="l-en">Once removed, the damaged part becomes <b>unairworthy</b> and cannot be reinstalled regardless of the MEL.</span></div></div>
+        <div class="kv"><div class="k"><span class="l-ar">فضيحة المكابح</span><span class="l-en">Brake scandal</span></div><div class="v"><span class="l-ar"><b>B.F. Goodrich</b> · طائرة <b>A-7D</b> للقوات الجوية · LTV Aerospace · جلسة كونغرس <b>1969</b>.</span><span class="l-en"><b>B.F. Goodrich</b> · the <b>A-7D</b> aircraft · LTV Aerospace · <b>1969</b> congressional hearing.</span></div></div>
+        <div class="kv"><div class="k">PAMA</div><div class="v"><span class="l-ar">Professional Aviation Maintenance Association — لها مدوّنة أخلاقيات يُشجَّع تبنّيها.</span><span class="l-en">Professional Aviation Maintenance Association — has a code of ethics encouraged for adoption.</span></div></div>
+        <p style="margin-top:10px" class="l-ar">قائمة القرار الأخلاقي (7 خطوات — Schermerhorn 1989):</p>
+        <p style="margin-top:10px" class="l-en">Ethical decision checklist (7 steps — Schermerhorn 1989):</p>
+        <div class="note blue"><span class="l-ar">1) تحديد المعضلة بوضوح · 2) جمع كل الحقائق · 3) سرد كل الخيارات · 4) اختبار كل خيار (قانوني؟ صحيح؟ مفيد؟) · 5) اتخاذ القرار · 6) المراجعة (لو علمت عائلتك/نُشر في الجريدة؟) · 7) التنفيذ.</span><span class="l-en">1) Recognize/clarify the dilemma · 2) Get all the facts · 3) List all options · 4) Test each option (legal? right? beneficial?) · 5) Make the decision · 6) Double-check (if your family knew / printed in the newspaper?) · 7) Take action.</span></div>
+      </div>
+    </div>
+
+    <div class="setup" style="margin-top:16px">
+      <h2><span class="l-ar">جاهز تختبر نفسك؟</span><span class="l-en">Ready to test yourself?</span></h2>
+      <p><span class="l-ar">انتقل للاختبار التدريبي وجرّب 20 سؤالاً تغطي كل أقسام الفصل.</span><span class="l-en">Switch to the practice exam and try 20 questions covering all chapter sections.</span></p>
+      <button class="btn primary" onclick="switchTab('exam')"><span class="l-ar">ابدأ الاختبار التدريبي →</span><span class="l-en">Start practice exam →</span></button>
+    </div>
+  </section>
+
+  <section id="exam">
+    <div id="examSetup" class="setup">
+      <h2 class="en">PRACTICE EXAM · الاختبار التدريبي</h2>
+      <p>20 سؤال اختيار من متعدد · 10 نسخ مختلفة وثابتة · تصحيح فوري مع شرح بالعربي</p>
+      <div class="vrow">
+        <label for="ver">اختر النسخة:</label>
+        <select id="ver">
+          <option value="1">النسخة 1 — Version 1</option>
+          <option value="2">النسخة 2 — Version 2</option>
+          <option value="3">النسخة 3 — Version 3</option>
+          <option value="4">النسخة 4 — Version 4</option>
+          <option value="5">النسخة 5 — Version 5</option>
+          <option value="6">النسخة 6 — Version 6</option>
+          <option value="7">النسخة 7 — Version 7</option>
+          <option value="8">النسخة 8 — Version 8</option>
+          <option value="9">النسخة 9 — Version 9</option>
+          <option value="10">النسخة 10 — Version 10</option>
+        </select>
+      </div>
+      <div class="vrow">
+        <label class="toggle"><input type="checkbox" id="instant" checked> تصحيح فوري بعد كل سؤال</label>
+        <label class="toggle"><input type="checkbox" id="timed"> مؤقّت (20 دقيقة)</label>
+      </div>
+      <button class="btn primary" onclick="startExam()">ابدأ الاختبار</button>
+      <p style="margin-top:13px;font-size:.8rem">💡 كل نسخة ثابتة: لو أرسلت "النسخة 3" لشخص، تظهر له نفس الأسئلة بالترتيب نفسه.</p>
+    </div>
+
+    <div id="examRun" class="hide">
+      <div class="examtop">
+        <span class="tag" id="verPill">VERSION 1</span>
+        <span class="tag muted" id="qCount">20 أسئلة</span>
+        <span class="tag muted" id="ansCount">مُجاب: 0</span>
+        <span class="timer" id="timer">∞</span>
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+      <div id="qContainer"></div>
+      <div class="nav">
+        <button class="btn ghost" onclick="cancelExam()">إلغاء</button>
+        <button class="btn primary" id="submitBtn" onclick="submitExam()">تسليم وعرض النتيجة</button>
+      </div>
+    </div>
+
+    <div id="examResult" class="hide">
+      <div class="result">
+        <div class="scorering" id="ring">
+          <div class="inner"><div><div class="pct" id="pct">0%</div><div class="lab" id="rawScore">0 / 20</div></div></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="sub" id="resSub"></div>
+        <div class="rbtns">
+          <button class="btn primary" onclick="reviewAnswers()">مراجعة الإجابات</button>
+          <button class="btn ghost" onclick="retrySame()">إعادة نفس النسخة</button>
+          <button class="btn ghost" onclick="cancelExam()">نسخة أخرى</button>
+        </div>
+      </div>
+      <div id="reviewArea" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>المصدر: <span class="en">FAA AMT General Handbook — Chapter 13: Mechanic Privileges &amp; Limitations (14 CFR Part 65)</span></div>
+    <div class="en">Interactive Study &amp; Practice Exam · بنك 53 سؤالاً · 10 نسخ</div>
+    <div>بالتوفيق في اختبارك 🚀</div>
+  </footer>
+
+</div>
+
+<script>
+let LANG='ar';
+function toggleLang(){
+  LANG = LANG==='ar' ? 'en' : 'ar';
+  document.body.classList.toggle('lang-en', LANG==='en');
+  document.getElementById('study').setAttribute('dir', LANG==='en'?'ltr':'rtl');
+  document.getElementById('langBtn').textContent = LANG==='en' ? '🌐 العربية' : '🌐 English';
+}
+
+let EXAM_IN_PROGRESS=false;
+function switchTab(id){
+  if(EXAM_IN_PROGRESS && id==='study'){
+    alert('🔒 لا يمكن فتح المذاكرة أثناء الاختبار.\nأكمل الاختبار أو اضغط "إلغاء" أولاً.');
+    return;
+  }
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setStudyTabLocked(locked){
+  const t=document.querySelector('.tab[data-tab="study"]');
+  if(!t)return;
+  t.style.opacity=locked?'0.4':'';
+  t.style.pointerEvents=locked?'none':'';
+}
+function toggleCard(h){h.parentElement.classList.toggle('open');}
+
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const BANK=[
+{q:"Which 14 CFR part governs the certification of airmen other than flight crew members?",a:"أي جزء من 14 CFR ينظّم اعتماد العاملين من غير طاقم الطيران؟",o:["Part 65","Part 43","Part 91","Part 147"],c:0,e:"Part 65 هو أساس هذا الفصل، وينظّم اعتماد الميكانيكيين والمصلّحين وغيرهم."},
+{q:"The mechanic certificate is best described as:",a:"شهادة الميكانيكي توصَف بأنها:",o:["Transportable and not dependent on location","Tied to one company location only","Valid only for one aircraft","Issued by the employer"],c:0,e:"شهادة الميكانيكي قابلة للنقل وتُمنح بناءً على التدريب والمعرفة، ولا تعتمد على الموقع."},
+{q:"The repairman certificate must be returned to the FSDO when:",a:"شهادة المُصلِّح يجب أن تُعاد إلى الـ FSDO عندما:",o:["The technician is no longer employed there","The technician turns 60","Five years pass","The aircraft is sold"],c:0,e:"شهادة المُصلِّح مرتبطة بموقع وشركة محددين، وتُعاد للـ FSDO عند انتهاء العمل هناك."},
+{q:"Which form is used to apply for a mechanic certificate (Section 65.11)?",a:"أي نموذج يُستخدم للتقديم على شهادة الميكانيكي (65.11)؟",o:["FAA Form 8610-2","FAA Form 8610-1","FAA Form 337","FAA Form 8130"],c:0,e:"FAA Form 8610-2 (Airman Certificate and/or Rating Application) للتقديم على شهادة الميكانيكي."},
+{q:"After a revocation, a person cannot apply for a certificate within a period of:",a:"بعد الإلغاء (revocation)، لا يمكن التقديم على شهادة خلال مدة:",o:["1 year","30 days","90 days","6 months"],c:0,e:"الإلغاء يمنع الشخص من التقديم على شهادة لمدة سنة بعد الإلغاء."},
+{q:"The minimum passing score for mechanic certification tests (Section 65.17) is:",a:"درجة النجاح الدنيا لاختبارات اعتماد الميكانيكي (65.17) هي:",o:["70 percent","60 percent","75 percent","80 percent"],c:0,e:"درجة النجاح الدنيا هي 70%."},
+{q:"A temporary certificate (Section 65.13) is valid for not more than:",a:"الشهادة المؤقتة (65.13) صالحة لمدة لا تتجاوز:",o:["120 days","30 days","60 days","1 year"],c:0,e:"تُمنح لمن يجتاز بـ70% فأكثر، وصالحة لمدة لا تتجاوز 120 يوماً."},
+{q:"Section 65.14 (Security Disqualification) was added following:",a:"القسم 65.14 (الاستبعاد الأمني) أُضيف عقب:",o:["The September 11, 2001 terrorist attacks","World War II","The 1969 brake scandal","Hurricane Katrina"],c:0,e:"أُضيف بعد هجمات 11 سبتمبر 2001؛ من تعتبره الـ TSA تهديداً أمنياً يُحجز طلبه أو تُلغى شهادته."},
+{q:"In Section 65.15, 'suspended' means the FAA has:",a:"في 65.15، \"معلّقة\" (suspended) تعني أن الـ FAA:",o:["Temporarily removed the certificate","Permanently removed the certificate","Renewed the certificate","Mailed a duplicate"],c:0,e:"التعليق = سحب مؤقت للشهادة. الإلغاء = سحب نهائي. التسليم = تخلٍّ طوعي."},
+{q:"In Section 65.15, 'revoked' means the FAA has:",a:"في 65.15، \"ملغاة\" (revoked) تعني أن الـ FAA:",o:["Permanently removed the certificate","Temporarily removed the certificate","Suspended pay","Issued a warning"],c:0,e:"الإلغاء = سحب نهائي للشهادة من حاملها."},
+{q:"'Surrendered' (Section 65.15) means a certificate was:",a:"\"مُسلَّمة\" (surrendered) في 65.15 تعني أن الشهادة:",o:["Given up voluntarily","Taken by force","Lost in the mail","Expired automatically"],c:0,e:"التسليم = التخلّي عن الشهادة طوعاً."},
+{q:"A conviction of a drug offense (Section 65.12) can deny an application for up to:",a:"الإدانة بجريمة مخدرات (65.12) قد تمنع الطلب حتى:",o:["1 year after the date of conviction","30 days","6 months","2 years"],c:0,e:"يمكن رفض الطلب حتى سنة من تاريخ الإدانة، مع احتمال التعليق أو الإلغاء."},
+{q:"A change of address must be reported to the FAA in writing within:",a:"تغيير العنوان يجب إبلاغ الـ FAA به كتابياً خلال:",o:["30 days","10 days","60 days","90 days"],c:0,e:"القسم 65.21 يلزم الإبلاغ كتابياً خلال 30 يوماً من تغيير محل الإقامة الدائم."},
+{q:"Cheating on a written test (65.18) makes the applicant ineligible for any certificate or rating for:",a:"الغش في الاختبار التحريري (65.18) يجعل المتقدّم غير مؤهل لأي شهادة/تصنيف لمدة:",o:["1 year","6 months","90 days","permanently"],c:0,e:"الغش = عدم الأهلية لمدة سنة، وقد تُعلَّق أو تُلغى التصنيفات الحالية."},
+{q:"One retesting option after failure (65.19) is to wait and retake the test after:",a:"أحد خياري إعادة الاختبار بعد الرسوب (65.19) هو الانتظار ثم الإعادة بعد:",o:["30 days","90 days","24 hours","7 days"],c:0,e:"إما الانتظار 30 يوماً، أو الحصول على تدريب إضافي مع إفادة موقّعة من فني معتمد."},
+{q:"The two ratings recognized by the FAA (Section 65.73) are:",a:"التصنيفان اللذان تعترف بهما الـ FAA (65.73) هما:",o:["Airframe and Powerplant","Engine and Avionics","Structures and Hydraulics","Inspection and Repair"],c:0,e:"التصنيفان: الهيكل (Airframe) والمحرك (Powerplant)، ويُختصران A&P."},
+{q:"How many questions are on the A&P General written test?",a:"كم عدد أسئلة اختبار General التحريري لشهادة A&P؟",o:["60","100","50","75"],c:0,e:"General = 60 سؤالاً، Airframe = 100، Powerplant = 100."},
+{q:"How many questions are on each of the Airframe and Powerplant written tests?",a:"كم عدد أسئلة اختباري Airframe و Powerplant التحريريين؟",o:["100 each","60 each","75 each","50 each"],c:0,e:"كل من Airframe و Powerplant = 100 سؤال، بينما General = 60."},
+{q:"The minimum age to obtain a mechanic certificate (65.71) is:",a:"الحد الأدنى للعمر للحصول على شهادة الميكانيكي (65.71):",o:["18 years","16 years","21 years","20 years"],c:0,e:"يجب أن يكون عمر المتقدّم 18 سنة على الأقل."},
+{q:"All required tests must be passed within the preceding:",a:"يجب اجتياز كل الاختبارات المطلوبة خلال المدة السابقة وقدرها:",o:["24 months","12 months","36 months","6 months"],c:0,e:"يجب اجتياز التحريري والشفهي والعملي خلال 24 شهراً السابقة للتقديم."},
+{q:"Without an AMTS certificate, the practical experience required for ONE rating is:",a:"بدون شهادة AMTS، الخبرة العملية المطلوبة لتصنيف واحد هي:",o:["18 months","30 months","12 months","6 months"],c:0,e:"18 شهراً لتصنيف واحد (هيكل أو محرك)، و30 شهراً للاثنين معاً."},
+{q:"The practical experience required for BOTH airframe and powerplant ratings is:",a:"الخبرة العملية المطلوبة لتصنيفي الهيكل والمحرك معاً هي:",o:["30 months","18 months","24 months","36 months"],c:0,e:"30 شهراً عند التقديم على التصنيفين معاً."},
+{q:"A certificated Aviation Maintenance Technician School (AMTS) is certificated under:",a:"مدرسة فنيي صيانة الطائرات المعتمدة (AMTS) معتمدة بموجب:",o:["14 CFR part 147","14 CFR part 65","14 CFR part 43","14 CFR part 91"],c:0,e:"مدارس AMTS معتمدة بموجب 14 CFR part 147."},
+{q:"A certificated mechanic is NOT permitted to perform major repairs or alterations to:",a:"لا يُسمح للميكانيكي المعتمد بإجراء إصلاحات/تعديلات كبيرة على:",o:["Propellers and instruments","Brakes","Landing gear","Fuel lines"],c:0,e:"إصلاح/تعديل المراحات والأجهزة محجوز للمصلّحين في محطة إصلاح معتمدة."},
+{q:"Repairs and alterations of instruments are reserved for:",a:"إصلاحات وتعديلات الأجهزة (instruments) محجوزة لـ:",o:["Certificated repairmen at a repair station","Any A&P mechanic","Pilots","IA holders only"],c:0,e:"محجوزة للمصلّحين المعتمدين في محطة إصلاح معتمدة، وليست من صلاحيات الميكانيكي العادي."},
+{q:"An A&P certificate may not be exercised unless the holder has actively worked as a mechanic for at least:",a:"لا تُمارَس شهادة A&P إلا إذا عمل حاملها كميكانيكي فعلياً لمدة لا تقل عن:",o:["6 of the preceding 24 months","12 of the preceding 24 months","3 of the preceding 12 months","1 of the preceding 6 months"],c:0,e:"القسم 65.83: 6 أشهر على الأقل من الـ24 شهراً السابقة من النشاط الفعلي."},
+{q:"Which form is initiated for a major repair or alteration?",a:"أي نموذج يُستخدم للإصلاح أو التعديل الكبير؟",o:["FAA Form 337","FAA Form 8610-2","FAA Form 8610-1","FAA Form 8130-3"],c:0,e:"FAA Form 337 (Major Repair and Alteration)."},
+{q:"Return to service after a MAJOR repair or alteration must be done by:",a:"إعادة الخدمة بعد إصلاح/تعديل كبير يجب أن تتم من قبل:",o:["An A&P with Inspection Authorization (IA)","Any student mechanic","A repairman","The pilot"],c:0,e:"إعادة الخدمة بعد العمل الكبير يجب أن يوقّعها حامل IA (مرجع 65.95)."},
+{q:"An airframe mechanic is authorized to perform which inspection (per 14 CFR 91.409)?",a:"الميكانيكي ذو تصنيف الهيكل مخوّل بأي فحص (وفق 91.409)؟",o:["The 100-hour inspection","The annual inspection","The progressive inspection","The pre-flight inspection"],c:0,e:"مخوّل بإجراء فحص 100 ساعة (100-hour inspection) إذا لزم وفق Part 91 §91.409."},
+{q:"Where must a mechanic's certificate be kept (Section 65.89)?",a:"أين يجب حفظ شهادة الميكانيكي (65.89)؟",o:["In the immediate area where they normally work","At the FSDO","In the aircraft cockpit","At home"],c:0,e:"تُحفَظ في منطقة العمل المباشرة وتُبرَز عند الطلب للـ FAA و NTSB وإنفاذ القانون."},
+{q:"To be eligible for an Inspection Authorization (65.91), a mechanic must have held an A&P for at least:",a:"للأهلية لصلاحية التفتيش IA (65.91)، يجب حمل A&P لمدة لا تقل عن:",o:["3 years","2 years","1 year","5 years"],c:0,e:"3 سنوات على الأقل، مع النشاط في آخر سنتين."},
+{q:"For IA eligibility, the applicant must have been active for the last:",a:"للأهلية للـ IA، يجب أن يكون المتقدّم نشطاً آخر:",o:["2 years","3 years","6 months","1 year"],c:0,e:"حمل A&P لـ3 سنوات والنشاط في آخر سنتين."},
+{q:"Which form is used to apply for an Inspection Authorization?",a:"أي نموذج يُستخدم للتقديم على صلاحية التفتيش IA؟",o:["FAA Form 8610-1","FAA Form 8610-2","FAA Form 337","FAA Form 8130-3"],c:0,e:"FAA Form 8610-1 (Mechanic's Application for Inspection Authorization)."},
+{q:"An Inspection Authorization expires on:",a:"تنتهي صلاحية التفتيش IA في:",o:["March 31 of each odd-numbered year","December 31 each year","June 15 each year","March 31 of each even-numbered year"],c:0,e:"تنتهي في 31 مارس من كل سنة فردية (odd-numbered)."},
+{q:"After failing the IA test, retesting cannot be attempted until at least:",a:"بعد الرسوب في اختبار الـ IA، لا يمكن إعادته قبل:",o:["90 days","30 days","60 days","6 months"],c:0,e:"90 يوماً على الأقل، ودون تخفيض حتى لو حصل على تدريب إضافي."},
+{q:"For IA renewal, one option is to perform at least one annual inspection for each:",a:"لتجديد الـ IA، أحد الخيارات هو إجراء فحص سنوي واحد على الأقل لكل:",o:["90 days the IA was held","30 days","year","6 months"],c:0,e:"فحص سنوي واحد لكل 90 يوماً من حمل الـ IA، أو فحص إصلاحين كبيرين لكل 90 يوماً."},
+{q:"An IA renewal refresher course must be at least:",a:"الدورة التنشيطية لتجديد الـ IA يجب أن تكون مدتها لا تقل عن:",o:["8 hours of instruction","4 hours","16 hours","2 hours"],c:0,e:"دورة تنشيطية لا تقل عن 8 ساعات تعليمية كأحد سبل التجديد."},
+{q:"The word 'ethics' originates from the Greek word:",a:"كلمة \"ethics\" مشتقة من الكلمة اليونانية:",o:["ethos (character or custom)","ergon (work)","logos (reason)","pathos (emotion)"],c:0,e:"\"ethos\" وتعني الطبع أو العُرف."},
+{q:"In the chapter, ethics is defined as:",a:"تُعرَّف الأخلاقيات في الفصل بأنها:",o:["The study of standards of conduct and moral judgment","A set of company rules","A federal regulation","A type of inspection"],c:0,e:"\"دراسة معايير السلوك والحكم الأخلاقي\"."},
+{q:"The 'Aircraft Brake Scandal' discussed in the chapter involved:",a:"\"فضيحة المكابح\" المذكورة في الفصل تتعلق بـ:",o:["B.F. Goodrich and the A-7D aircraft","Boeing and the 747","Airbus and the A320","Lockheed and the C-130"],c:0,e:"وقعت في مصنع B.F. Goodrich (Troy, Ohio) لمكابح طائرة A-7D للقوات الجوية، وأدت لجلسة كونغرس عام 1969."},
+{q:"The first step in the seven-step ethical decision checklist is to:",a:"الخطوة الأولى في قائمة القرار الأخلاقي ذات السبع خطوات هي:",o:["Recognize and clarify the dilemma","Take action","Make your decision","List all options"],c:0,e:"تبدأ بتحديد المعضلة بوضوح، ثم جمع الحقائق، فسرد الخيارات، فاختبارها، فالقرار، فالمراجعة، فالتنفيذ."},
+{q:"In the ice-shield scenario, once a damaged part is removed it becomes:",a:"في سيناريو درع الثلج، بمجرد إزالة الجزء التالف يصبح:",o:["Unairworthy and cannot be reinstalled","Reusable after cleaning","Airworthy again","A spare part"],c:0,e:"يصبح غير صالح للطيران ولا يُعاد تركيبه بغضّ النظر عن قابليته للتأجيل في الـ MEL."},
+{q:"Refusal to submit to a drug or alcohol test is addressed under 14 CFR part 120, section:",a:"رفض فحص المخدرات/الكحول يخضع لـ 14 CFR Part 120، القسم:",o:["120.15","120.117","120.37","120.5"],c:0,e:"§120.15 يلزم بالفحص؛ والرفض يعرّض الفني للمنع أو التعليق/الإلغاء."},
+{q:"Part 120, section 120.117 (Drug Testing Program) requires:",a:"Part 120 §120.117 (برنامج فحص المخدرات) يتطلب:",o:["A urine sample","A breath test","A blood sample","A hair sample"],c:0,e:"يتطلب عيّنة بول (urine sample)."},
+{q:"Part 120, section 120.37 (Misuse of Alcohol) requires:",a:"Part 120 §120.37 (إساءة استخدام الكحول) يتطلب:",o:["A breath test","A urine sample","A blood test","A written statement"],c:0,e:"يتطلب فحص نَفَس (breath test)."},
+{q:"Which section covers the certification of foreign airmen?",a:"أي قسم يغطي اعتماد العاملين الأجانب؟",o:["Section 65.3","Section 65.71","Section 65.91","Section 65.15"],c:0,e:"القسم 65.3 (Certification of Foreign Airmen Other Than Flight Crewmembers)."},
+{q:"If an applicant cannot read/write/speak English but is employed outside the U.S. by a U.S. carrier, the certificate is endorsed:",a:"إذا لم يُتقن المتقدّم الإنجليزية لكنه يعمل خارج أمريكا لناقل أمريكي، تُؤشَّر الشهادة بـ:",o:["\"valid only outside the United States\"","\"trainee only\"","\"temporary\"","\"limited rating\""],c:0,e:"تُؤشَّر \"valid only outside the United States\" وفق 65.71."},
+{q:"'PAMA' stands for:",a:"يرمز PAMA إلى:",o:["Professional Aviation Maintenance Association","Pilot And Mechanic Authority","Public Aircraft Maintenance Agency","Powerplant And Maintenance Academy"],c:0,e:"الجمعية المهنية لصيانة الطيران، ولها مدوّنة أخلاقيات يُشجَّع تبنّيها."},
+{q:"The basic principles for propeller installation and maintenance are included with the testing for which rating?",a:"المبادئ الأساسية لتركيب وصيانة المراحات تُدرَج في اختبار أي تصنيف؟",o:["Powerplant","Airframe","General","Inspection Authorization"],c:0,e:"تُدرَج ضمن تصنيف Powerplant."},
+{q:"The Aviation Mechanic Practical Test Standards (PTS) are published by:",a:"معايير الاختبار العملي لفني الطائرات (PTS) تنشرها:",o:["The FAA","Transport Canada","PAMA","The NTSB"],c:0,e:"تنشرها الـ FAA وتتوفر على www.faa.gov."},
+{q:"An A or E certificate held and valid prior to which date could be exchanged for the current rating?",a:"شهادة A أو E سارية قبل أي تاريخ يمكن تبديلها بالتصنيف الحالي؟",o:["June 15, 1952","September 11, 2001","January 1, 1969","December 17, 1903"],c:0,e:"من حمل شهادة A أو E سارية قبل 15 يونيو 1952 يمكنه تبديلها، وإن حمل الاثنين يُبدَّلان بـ A&P."},
+{q:"An IA holder who moves their fixed base of operation must:",a:"حامل الـ IA الذي ينقل قاعدة تشغيله الثابتة يجب أن:",o:["Notify the FSDO in writing","Stop all work for a year","Reapply from scratch","Return the A&P certificate"],c:0,e:"يجب إبلاغ الـ FSDO المسؤول كتابياً قبل ممارسة صلاحيات الـ IA في الموقع الجديد."},
+{q:"An Inspection Authorization may approve return to service after a major repair EXCEPT on aircraft maintained under:",a:"يجوز لحامل الـ IA اعتماد إعادة الخدمة بعد إصلاح كبير، باستثناء طائرات تُصان بموجب:",o:["A continuous airworthiness program (Part 121)","Part 91","Part 43","Part 65"],c:0,e:"باستثناء الطائرات المُصانة ضمن برنامج صلاحية مستمر بموجب 14 CFR Part 121."}
+];
+
+let EXAM={ver:1,instant:true,timed:false,qs:[],answers:[],locked:[],timeLeft:0,timer:null,reviewing:false};
+const PER_EXAM=20;
+
+function buildExam(ver){
+  const r=rng(ver*73856093+19349663);
+  const order=shuffle(BANK.map((_,i)=>i),r).slice(0,PER_EXAM);
+  return order.map((qi,idx)=>{
+    const base=BANK[qi];
+    const ro=rng(ver*1000+idx*97+7);
+    const optIdx=shuffle(base.o.map((_,i)=>i),ro);
+    const correctText=base.o[base.c];
+    const opts=optIdx.map(i=>base.o[i]);
+    return {q:base.q,a:base.a,opts,correct:opts.indexOf(correctText),e:base.e};
+  });
+}
+
+function startExam(){
+  EXAM.ver=parseInt(document.getElementById('ver').value);
+  EXAM.instant=document.getElementById('instant').checked;
+  EXAM.timed=document.getElementById('timed').checked;
+  EXAM.qs=buildExam(EXAM.ver);
+  EXAM.answers=new Array(PER_EXAM).fill(null);
+  EXAM.locked=new Array(PER_EXAM).fill(false);
+  EXAM.reviewing=false;
+  EXAM_IN_PROGRESS=true;
+  setStudyTabLocked(true);
+  document.getElementById('examSetup').classList.add('hide');
+  document.getElementById('examResult').classList.add('hide');
+  document.getElementById('examRun').classList.remove('hide');
+  document.getElementById('verPill').textContent='VERSION '+EXAM.ver;
+  document.getElementById('submitBtn').classList.remove('hide');
+  renderQuestions();
+  setupTimer();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderQuestions(){
+  const c=document.getElementById('qContainer');c.innerHTML='';
+  const letters=['A','B','C','D','E'];
+  EXAM.qs.forEach((q,i)=>{
+    const card=document.createElement('div');card.className='q';card.id='q'+i;
+    let optsHTML='';
+    q.opts.forEach((o,oi)=>{
+      optsHTML+=`<div class="opt" id="o-${i}-${oi}" onclick="pick(${i},${oi})"><div class="mk">${letters[oi]}</div><div class="ot">${o}</div></div>`;
+    });
+    card.innerHTML=`
+      <div class="qn">QUESTION ${i+1} / ${PER_EXAM}</div>
+      <div class="qt">${q.q}<span class="ar">${q.a}</span></div>
+      <div class="opts">${optsHTML}</div>
+      <div class="exp" id="exp-${i}"><b>الشرح:</b> ${q.e}</div>`;
+    c.appendChild(card);
+  });
+  updateProgress();
+}
+
+function pick(qi,oi){
+  if(EXAM.locked[qi]||EXAM.reviewing)return;
+  EXAM.answers[qi]=oi;
+  for(let k=0;k<EXAM.qs[qi].opts.length;k++)document.getElementById(`o-${qi}-${k}`).classList.remove('sel');
+  document.getElementById(`o-${qi}-${oi}`).classList.add('sel');
+  if(EXAM.instant){EXAM.locked[qi]=true;revealOne(qi);}
+  updateProgress();
+}
+
+function revealOne(qi){
+  const q=EXAM.qs[qi];
+  for(let k=0;k<q.opts.length;k++){
+    const el=document.getElementById(`o-${qi}-${k}`);
+    el.classList.add('locked');el.classList.remove('sel');
+    if(k===q.correct)el.classList.add('correct');
+    else if(k===EXAM.answers[qi])el.classList.add('wrong');
+  }
+  document.getElementById('exp-'+qi).classList.add('show');
+}
+
+function updateProgress(){
+  const answered=EXAM.answers.filter(a=>a!==null).length;
+  document.getElementById('ansCount').textContent='مُجاب: '+answered;
+  document.getElementById('bar').style.width=(answered/PER_EXAM*100)+'%';
+}
+
+function setupTimer(){
+  clearInterval(EXAM.timer);
+  const t=document.getElementById('timer');
+  if(!EXAM.timed){t.textContent='∞';t.style.color='#7c879b';return;}
+  EXAM.timeLeft=20*60;
+  const tick=()=>{
+    const m=String(Math.floor(EXAM.timeLeft/60)).padStart(2,'0');
+    const s=String(EXAM.timeLeft%60).padStart(2,'0');
+    t.textContent=m+':'+s;
+    t.style.color=EXAM.timeLeft<=120?'#e5484d':'#d97706';
+    if(EXAM.timeLeft<=0){clearInterval(EXAM.timer);submitExam();}
+    EXAM.timeLeft--;
+  };
+  tick();EXAM.timer=setInterval(tick,1000);
+}
+
+function submitExam(){
+  clearInterval(EXAM.timer);
+  EXAM_IN_PROGRESS=false;setStudyTabLocked(false);
+  let score=0;
+  EXAM.qs.forEach((q,i)=>{if(EXAM.answers[i]===q.correct)score++;});
+  const pct=Math.round(score/PER_EXAM*100);
+  document.getElementById('examRun').classList.add('hide');
+  document.getElementById('examResult').classList.remove('hide');
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('rawScore').textContent=score+' / '+PER_EXAM;
+  const ring=document.getElementById('ring');
+  const col=pct>=70?'#16a34a':(pct>=50?'#d97706':'#e5484d');
+  ring.style.background=`conic-gradient(${col} ${pct*3.6}deg, #e7ebf3 0deg)`;
+  document.getElementById('pct').style.color=col;
+  const v=document.getElementById('verdict'),sub=document.getElementById('resSub');
+  if(pct>=85){v.textContent='ممتاز — جاهز للاختبار 💪';v.style.color='#16a34a';sub.textContent='مستواك عالٍ. راجع الأخطاء البسيطة وأنت بخير.';}
+  else if(pct>=70){v.textContent='جيد جداً — اجتزت بنجاح ✅';v.style.color='#16a34a';sub.textContent='قريب من الإتقان. ركّز على الأسئلة التي أخطأت فيها.';}
+  else if(pct>=50){v.textContent='مقبول — يحتاج مراجعة 📖';v.style.color='#d97706';sub.textContent='راجع وضع المذاكرة، خصوصاً الأرقام والأقسام (Sections).';}
+  else {v.textContent='يحتاج تركيز أكبر ⚠️';v.style.color='#e5484d';sub.textContent='ارجع لوضع المذاكرة وأعد المحاولة — أنت قادر بإذن الله.';}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function reviewAnswers(){
+  EXAM.reviewing=true;
+  const area=document.getElementById('reviewArea');area.innerHTML='';
+  const letters=['A','B','C','D','E'];
+  EXAM.qs.forEach((q,i)=>{
+    const card=document.createElement('div');card.className='q';
+    let optsHTML='';
+    q.opts.forEach((o,oi)=>{
+      let cls='opt locked';
+      if(oi===q.correct)cls+=' correct';
+      else if(oi===EXAM.answers[i])cls+=' wrong';
+      optsHTML+=`<div class="${cls}"><div class="mk">${letters[oi]}</div><div class="ot">${o}</div></div>`;
+    });
+    const mark=EXAM.answers[i]===q.correct?'✅':'❌';
+    card.innerHTML=`
+      <div class="qn">${mark} QUESTION ${i+1} / ${PER_EXAM}</div>
+      <div class="qt">${q.q}<span class="ar">${q.a}</span></div>
+      <div class="opts">${optsHTML}</div>
+      <div class="exp show"><b>الشرح:</b> ${q.e}</div>`;
+    area.appendChild(card);
+  });
+  area.scrollIntoView({behavior:'smooth'});
+}
+
+function retrySame(){const v=EXAM.ver;document.getElementById('ver').value=v;startExam();}
+function cancelExam(){
+  clearInterval(EXAM.timer);
+  EXAM_IN_PROGRESS=false;setStudyTabLocked(false);
+  document.getElementById('examRun').classList.add('hide');
+  document.getElementById('examResult').classList.add('hide');
+  document.getElementById('reviewArea').innerHTML='';
+  document.getElementById('examSetup').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
